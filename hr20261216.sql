@@ -167,10 +167,9 @@ SELECT  SYSDATE - 7   "1주일전날짜",
         SYSDATE + 7   "1주일후날짜"
  FROM   DUAL;
  
-SELECT SQRT(4), ROUND(SQRT(2), 3)
-   --  , SQRT(-4) -- 수학에서 SQRT(음수) 들어가지 못한다
-FROM DUAL;
-
+ SELECT SQRT(4), ROUND(SQRT(2), 3)  
+      -- , SQRT(-4) -- 수학에서 SQRT(음수() 들어가지 못한다
+  FROM  DUAL;
  
  -- 변환 함수
  TO_DATE(문자) -> 날짜
@@ -186,19 +185,109 @@ FROM DUAL;
  
  SELECT ROUND( 123.45678 , 3) FROM DUAL;
  
- SELECT SYSDATE, SYSTIMESTAMP
- FROM   DUAL;
+ SELECT   SYSDATE          -- 년월일시분초
+         , SYSTIMESTAMP    -- 년월일시분초나노초
+  FROM  DUAL;
  
  -- 2027년 12월 25일  -> 내년 XMAS 까지 몇일 남았나 : 날짜1 - 날짜2
  -- 날짜는 문자로 표시  '2027-12-25'
  SELECT  TO_DATE('2027-12-25') - SYSDATE
   FROM   DUAL;
  
+ -- 년도에 따른 날짜 게산법
+   년 * 365.2422 일 : 윤년포함
  
  -- 월별처리
  -- 함수
  ADD_MONTHS(  날짜, 숫자)
+ 
+  SELECT ADD_MONTHS(SYSDATE, 1)   한달후, 
+         ADD_MONTHS(SYSDATE, -1)  한달전
+      FROM DUAL;
+ 
  MONTH_BETWEEN( 날짜1, 날짜2 )
+ 
+ SELECT  SYSDATE FROM DEPARTMENTS;
+ 
+ -- 각 직원 근무년수
+ SELECT     EMPLOYEE_ID                                           직원번호
+          , CONCAT(CONCAT(FIRST_NAME, ' '), LAST_NAME )           직원이름
+          , HIRE_DATE                                             입사일
+          , ROUND( (SYSDATE - HIRE_DATE) / 365.2422)              근무연수
+          , ROUND( MONTHS_BETWEEN( SYSDATE, HIRE_DATE ) / 12, 0)  근무연수 
+  FROM    EMPLOYEES
+ ; 
+ 
+ -- 입사월의 첫번째 날짜와 마지막 날짜
+ SELECT    EMPLOYEE_ID                                         사번
+         , TO_CHAR(HIRE_DATE, 'YYYY-MM-DD')                    입사일
+         , TO_CHAR(TRUNC(HIRE_DATE, 'MONTH'), 'YYYY-MM-DD')    "입사월의 첫번째 날짜"
+         , TO_CHAR(LAST_DAY(HIRE_DATE), 'YYYY-MM-DD')         "입사월의 마지막 날짜"
+  FROM     EMPLOYEES;
+  
+  SELECT NEXT_DAY(SYSDATE, '금요일')
+    FROM DUAL;
+ 
+ 
+ 문자 함수
+ SELECT  LENGTH('대한민국  Korea 2026')    -- 16 개 문자
+        , LENGTHB('대한민국  Korea 2026')  -- 24 BYTE
+  FROM   DUAL;
+  
+  -- 모든 FORMAT 소수이하 자동 반올림
+  SELECT TO_CHAR(12345.56789, '999,999,999.000')
+      FROM DUAL;       --       12,345  
+      
+   SELECT TO_CHAR(123456789, '99,999')
+      FROM DUAL;       -- #######
+ 
+ 
+ SELECT SUBSTRB('ABCDEFG', 1, 4), SUBSTRB('가나다라마바사', 1, 4)
+      FROM DUAL;
+ 
+ SELECT  SYSDATE
+         , TO_CHAR( SYSDATE, 'AM')        
+         , TO_CHAR( SYSDATE, 'YYYY')
+         , TO_CHAR( SYSDATE, 'YY')
+         , TO_CHAR( SYSDATE, 'MONTH')    -- December  , 12월
+         , TO_CHAR( SYSDATE, 'MON')      -- Dec       , 12월
+         , TO_CHAR( SYSDATE, 'DAY')      -- 수요일
+         , TO_CHAR( SYSDATE, 'DY')       -- 수
+         , TO_CHAR( SYSDATE, 'D')        -- 4  (요일 숫자 1(일)~7)
+         , TO_CHAR( SYSDATE, 'DD')       -- 16 일
+    FROM  DUAL
+ ; 
+ 
+ SELECT   EMPLOYEE_ID
+         , SALARY
+         , COMMISSION_PCT
+         , NVL(COMMISSION_PCT, 0)
+        -- , NVL(COMMISSION_PCT, ' ') : ERROR - TYPE 이 다르다
+         , DECODE (COMMISSION_PCT, NULL, '보너스없음'
+                                       , COMMISSION_PCT * SALARY
+         )
+  FROM    EMPLOYEES
+  ;
+  
+  -- 요일을 한자로 출력해
+  -- 일월화수목금토 日月火水木金土 曜日
+  
+  SELECT   SYSDATE                                         날짜
+         , TO_CHAR(SYSDATE, 'DY')                          요일   
+         , DECODE ( TO_CHAR( TO_DATE('2026-12-25') , 'DY'), '일', '日', 
+                                                            '월', '月',
+                                                            '화', '火',
+                                                            '수', '水',
+                                                            '목', '木',
+                                                            '금', '金',
+                                                                  '土'
+         
+         )
+   FROM   DUAL
+   ;
+ 
+ 
+ 
  
  
  
