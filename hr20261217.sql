@@ -190,6 +190,38 @@ UNION
 SELECT  DEPARTMENT_ID,  DEPARTMENT_NAME  FROM  DEPARTMENTS;
 
 
+-------------------------------------------------------
+SUBQUERY : QUERY 문안에 QUERY 가 들어간다 : (서브쿼리)
+-- IT 부서의 직원정보를 출력하시오
+1. IT부서의 부서번호 : 60
+SELECT DEPARTMENT_ID
+FROM   DEPARTMENTS
+WHERE  DEPARTMENT_NAME = 'IT'; --60
+
+2. 직원명단
+SELECT EMPLOYEES_ID                    직원번호, 
+       FIRST_NAME || ' ' || LAST_NAME  직원이름, 
+       DEPARTMENT_ID                   부서번호 
+FROM   EMPLOYEES
+WHERE  DEPARTMENT_ID  = 60;
+
+1+2)
+SELECT EMPLOYEES_ID                    직원번호, 
+       FIRST_NAME || ' ' || LAST_NAME  직원이름, 
+       DEPARTMENT_ID                   부서번호 
+FROM   EMPLOYEES
+WHERE  DEPARTMENT_ID  = (
+    SELECT DEPARTMENT_ID
+    FROM   DEPARTMENTS
+    WHERE  DEPARTMENT_NAME = 'IT' );
+    
+--평균월급보다 많은 월급을 받는 사람의 명단
+
+
+
+
+
+
 
 
 
