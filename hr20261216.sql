@@ -284,9 +284,176 @@ SELECT  SYSDATE - 7   "1주일전날짜",
          
          )
    FROM   DUAL
-   ;
+   
+ 
+  )  
+;
+ 
+-- 직원번호 중 가장 큰 숫자는
+SELECT  MAX( EMPLOYEE_ID )
+ FROM   EMPLOYEES
+ ;
+ 
+ -- 신입사원 입사
+ INSERT INTO employees (  EMPLOYEE_ID,  FIRST_NAME,  LAST_NAME,  EMAIL,       PHONE_NUMBER,
+           HIRE_DATE,    JOB_ID,   SALARY,     COMMISSION_PCT,   MANAGER_ID,  DEPARTMENT_ID
+) VALUES               (  207,          '보검',      '박',       'PARKBK',    NULL,
+           SYSDATE,     'IT_PROG', NULL,       NULL,             NULL,        NULL  
+);
+
+INSERT INTO employees (  EMPLOYEE_ID,  FIRST_NAME,  LAST_NAME,  EMAIL,        PHONE_NUMBER,
+           HIRE_DATE,    JOB_ID,   SALARY,     COMMISSION_PCT,   MANAGER_ID,  DEPARTMENT_ID
+) VALUES               (  208,         '원영',      '짱',       'JJANG10',    NULL,
+           SYSDATE,     'IT_PRO', NULL,       NULL,             NULL,         NULL  
+);
+
+INSERT INTO employees (  EMPLOYEE_ID,  FIRST_NAME,  LAST_NAME,  EMAIL,        PHONE_NUMBER,
+           HIRE_DATE,    JOB_ID,   SALARY,     COMMISSION_PCT,   MANAGER_ID,  DEPARTMENT_ID
+) VALUES               (  209,         '나미',      '미',       'MI',         NULL,
+           SYSDATE,     'IT_PRO', NULL,       NULL,             NULL,         NULL  
+);
+COMMIT;
  
  
+ -- 직원수 몇명이냐
+ SELECT    *
+   FROM    EMPLOYEES;
+
+SELECT    COUNT(*)
+   FROM    EMPLOYEES;   
+   
+-- 부서번호가 60번 인원수
+SELECT    COUNT(*)
+  FROM    EMPLOYEES
+ -- WHERE   DEPARTMENT_ID = 60;
+  WHERE   JOB_ID = 'IT_PROG';
+ 
+ -- 한국식  2026-12-25
+ -- 미국식  12/25/26
+ -- 영국식  25/12/26
+ 
+ -- 입사년월이 17년 2월인 사원출력
+ SELECT      EMPLOYEE_ID                      사번, 
+             FIRST_NAME || ' ' || LAST_NAME   이름, 
+             HIRE_DATE                        입사일, 
+             JOB_ID                           담당업무
+  FROM       EMPLOYEES
+ --  WHERE      HIRE_DATE  BETWEEN '17/02/01' AND LAST_DAY('17/02/01') -- 비추
+ --  WHERE      HIRE_DATE   LIKE  '17/02%'                             -- 비추 
+ -- WHERE      TO_CHAR(HIRE_DATE, 'YYYY-MM-DD') 
+ --            BETWEEN '2017-02-01' AND  LAST_DAY('2017-02-01')
+  WHERE      TO_CHAR(HIRE_DATE, 'YYYY-MM')  = '2017-02' 
+  ORDER BY   HIRE_DATE  ASC
+ ;
+ 
+ -- '17/02/07'   에 입사한 사람출력 
+ SELECT      EMPLOYEE_ID                        사번, 
+             FIRST_NAME || ' ' || LAST_NAME     이름, 
+             TO_CHAR(HIRE_DATE, 'YYYY-MM-DD')   입사일, 
+             JOB_ID                             담당업무
+  FROM       EMPLOYEES
+  WHERE      TO_CHAR(HIRE_DATE, 'YYYY-MM-DD') = '2017-02-07'            
+ ;
+  
+ -- 오늘입사한 사람  '2026-12-17'  ==  '2026-12-17 00:00:00'
+ SELECT      EMPLOYEE_ID                                   사번, 
+             FIRST_NAME || ' ' || LAST_NAME                이름, 
+             TO_CHAR(HIRE_DATE, 'YYYY-MM-DD HH24:MI:SS')   입사일, 
+             JOB_ID                                        담당업무
+  FROM       EMPLOYEES
+  WHERE      HIRE_DATE = TO_CHAR(SYSDATE, 'YYYY-MM-DD')
+ ;
+ 
+ -- 화요일 입사자를 출력
+  SELECT     EMPLOYEE_ID                                       사번, 
+             FIRST_NAME || ' ' || LAST_NAME                    이름, 
+             TO_CHAR(HIRE_DATE, 'YYYY-MM-DD HH24:MI:SS DAY')   입사일, 
+             JOB_ID                                            담당업무
+  FROM       EMPLOYEES
+  WHERE      TO_CHAR(HIRE_DATE, 'DAY') = '화요일';
+ 
+ -- 입사후 일주일이내인 직원명단 
+  SELECT     EMPLOYEE_ID                                       사번, 
+             FIRST_NAME || ' ' || LAST_NAME                    이름, 
+             TO_CHAR(HIRE_DATE, 'YYYY-MM-DD HH24:MI:SS DAY')   입사일, 
+             JOB_ID                                            담당업무
+  FROM       EMPLOYEES
+  WHERE      HIRE_DATE   BETWEEN  SYSDATE - 7   AND  SYSDATE;
+ ;
+ 
+ ---------------------------------------------------------
+   -- 사번, 이름, 부서명
+ 
+ SELECT   DEPARTMENT_ID --  EMPLOYEE_ID,  DEPARTMENT_ID
+  FROM    EMPLOYEES ;   -- 109
+  
+-- 중복을 제외한 부서번호 출력 
+ 
+ SELECT      DISTINCT DEPARTMENT_ID 
+  FROM       EMPLOYEES 
+  ORDER BY   DEPARTMENT_ID ;   -- 11  개 + NULL : 12개
+
+/*  
+10	Administration
+20	Marketing
+30	Purchasing
+40	Human Resources
+50	Shipping
+60	IT
+70	Public Relations
+80	Sales
+90	Executive
+100	Finance
+110	Accounting 
+*/
+  
+ -- DEPARTMENTS TABLE 부서 27개 
+  
+---- -- 사번, 이름, 부서명
+-- DECODE(0 함수 사용 -- ORACLE 전용
+SELECT      EMPLOYEE_ID                       사번, 
+            FIRST_NAME || ' ' || LAST_NAME    이름, 
+            DECODE( DEPARTMENT_ID,   10,	'Administration',
+                                     20,	'Marketing',
+                                     30,	'Purchasing',
+                                     40,	'Human Resources',
+                                     50,	'Shipping',
+                                     60,	'IT',
+                                     70,    'Public Relations',
+                                     80,	'Sales',
+                                     90,	'Executive',
+                                    100,	'Finance',
+                                    110,	'Accounting',
+                                            '부서 없음'
+            )                             AS  부서명
+ FROM       EMPLOYEES
+ ORDER BY   EMPLOYEE_ID;
+
+--  CASE WHEN   :  ANSI SQL 표준 , ORACLE, MSSQL, MYSQL, POSTGRESQL
+
+SELECT      EMPLOYEE_ID                       사번, 
+            FIRST_NAME || ' ' || LAST_NAME    이름, 
+            CASE  DEPARTMENT_ID
+              WHEN  10  THEN	'Administration'
+              WHEN  20  THEN	'Marketing'
+              WHEN  30  THEN	'Purchasing'
+              WHEN  40  THEN	'Human Resources',
+              WHEN  50  THEN	'Shipping',
+              WHEN  60  THEN	'IT',
+              WHEN  70  THEN	'Public Relations',
+              WHEN  80  THEN	'Sales',
+              WHEN  90  THEN	'Executive',
+              WHEN  100 THEN	'Finance',
+              WHEN  110 THEN	'Accounting',
+              ELSE              '부서 없음'
+            END CASE                    AS  부서명
+ FROM       EMPLOYEES
+ ORDER BY   EMPLOYEE_ID; 
+
+
+
+
+
  
  
  
