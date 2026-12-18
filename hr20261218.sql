@@ -135,8 +135,33 @@ SELECT      E.FIRST_NAME || ' ' || E.LAST_NAME   직원이름,
    ORDER BY   E.EMPLOYEE_ID  ASC
    ;  -- 109   
   
-  -- 부서명, 부서위치(CITY, STREE_ADDRESS)
+  -- 부서명,  부서위치(국가번호, CITY, STREE_ADDRESS)
+  SELECT      D.DEPARTMENT_NAME   부서명, 
+              L.COUNTRY_ID        국가,
+              L.CITY              부서위치,
+              L.STREET_ADDRESS    "도로명 주소"
+   FROM       DEPARTMENTS   D  
+     JOIN     LOCATIONS     L  
+      ON      D.LOCATION_ID = L.LOCATION_ID
+    ORDER BY  D.DEPARTMENT_NAME ASC   
+  ; 
    
+  -- 부서명, 부서장이름 
+  SELECT       D.DEPARTMENT_NAME                   부서명, 
+               E.FIRST_NAME || ' ' || E.LAST_NAME  부서장이름 
+   FROM        DEPARTMENTS  D
+    JOIN       EMPLOYEES    E
+     ON        D.MANAGER_ID  =  E.EMPLOYEE_ID
+   ORDER BY    D.DEPARTMENT_ID  ASC
+   ; -- 11
+   
+   -- 모든 부서명 출력 (LEFT OUTER JOIN)
+  SELECT       D.DEPARTMENT_NAME                   부서명, 
+               E.FIRST_NAME || ' ' || E.LAST_NAME  부서장이름 
+   FROM        DEPARTMENTS  D  LEFT  JOIN       EMPLOYEES    E
+     ON        D.MANAGER_ID  =  E.EMPLOYEE_ID
+   ORDER BY    D.DEPARTMENT_ID  ASC
+   ; -- 27 
   
   
   -- 직원명, 부서명, 부서위치(CITY, STREE_ADDRESS)
@@ -154,7 +179,7 @@ SELECT      E.FIRST_NAME || ' ' || E.LAST_NAME   직원이름,
   ORDER BY   E.EMPLOYEE_ID ASC
   ;  -- 106
   
-  -- 109 명으 ㅣ 정보출력
+  -- 109 명의 정보출력
   
   SELECT    E.FIRST_NAME, E.LAST_NAME, D.DEPARTMENT_NAME, L.CITY, L.STREET_ADDRESS 
    FROM      EMPLOYEES  E  
@@ -164,13 +189,172 @@ SELECT      E.FIRST_NAME || ' ' || E.LAST_NAME   직원이름,
   ;  -- 109 
   
   
-  
-  
-  
-  -- 직원명, 부서명, 국가, 부서위치(CITY, STREE_ADDRESS) 
+  -- 직원명, 부서명, 국가몀, 부서위치(CITY, STREE_ADDRESS) 
+  SELECT        E.FIRST_NAME || ' ' || LAST_NAME     직원명, 
+                D.department_name                    부서명, 
+                c.country_name                       국가몀, 
+                L.CITY                               도시,
+                L.STREET_ADDRESS                      도로명주소 
+   FROM         EMPLOYEES                            E
+    JOIN        DEPARTMENTS                          D   
+     ON         E.DEPARTMENT_ID   =  D.DEPARTMENT_ID 
+    JOIN        LOCATIONS                            L
+     ON         D.LOCATION_ID     =  L.LOCATION_ID
+    JOIN        COUNTRIES                            C  
+     ON         L.COUNTRY_ID      =  C.COUNTRY_ID
+   ORDER BY     E.EMPLOYEE_ID  ASC   
+ ;  -- 106
+ 
+ -- 모든직원이름, 부서명, 국가몀, 부서위치(CITY, STREE_ADDRESS) 
+ SELECT         E.FIRST_NAME || ' ' || LAST_NAME     직원명, 
+                D.department_name                    부서명, 
+                c.country_name                       국가몀, 
+                L.CITY                               도시,
+                L.STREET_ADDRESS                      도로명주소 
+   FROM         EMPLOYEES                            E
+    LEFT JOIN   DEPARTMENTS                          D   
+     ON         E.DEPARTMENT_ID   =  D.DEPARTMENT_ID 
+    LEFT JOIN   LOCATIONS                            L
+     ON         D.LOCATION_ID     =  L.LOCATION_ID
+    LEFT JOIN     COUNTRIES                            C  
+     ON         L.COUNTRY_ID      =  C.COUNTRY_ID
+   ORDER BY     E.EMPLOYEE_ID  ASC   
+ ;  -- 109
+       
    
   -- 부서명 , 국가 : 모든 부서 : 27줄이상  
+   SELECT     D.department_name    부서명 ,    
+              c.country_name       국가
+    FROM      DEPARTMENTS     D
+     JOIN     LOCATIONS       L
+      ON      D.LOCATION_ID  =   L.LOCATION_ID
+     JOIN     COUNTRIES       C
+      ON      L.COUNTRY_ID  =    C.COUNTRY_ID
+    ORDER BY  D.DEPARTMENT_ID ASC
+   ; -- 27
+  
+  -- 직원명, REGION
+  SELECT        FIRST_NAME || ' ' || LAST_NAME     직원명, 
+                REGION_NAME                        REGION명
+   FROM         EMPLOYEES      E
+   JOIN         DEPARTMENTS    D   ON   E.DEPARTMENT_ID =  D.DEPARTMENT_ID
+   JOIN         LOCATIONS      L   ON   D.LOCATION_ID   =  L.LOCATION_ID
+   JOIN         COUNTRIES      C   ON   L.COUNTRY_ID    =  C.COUNTRY_ID
+   JOIN         REGIONS        R   ON   C.REGION_ID     =  R.REGION_ID
+   ORDER BY     EMPLOYEE_ID  ASC
+  ;  -- 106
+  
+  -- 모든 직원을 출력
+   SELECT       FIRST_NAME  || ' ' || LAST_NAME     직원명, 
+                REGION_NAME                        REGION명
+   FROM         EMPLOYEES      E
+   LEFT  JOIN   DEPARTMENTS    D   ON   E.DEPARTMENT_ID =  D.DEPARTMENT_ID
+   LEFT  JOIN   LOCATIONS      L   ON   D.LOCATION_ID   =  L.LOCATION_ID
+   LEFT  JOIN   COUNTRIES      C   ON   L.COUNTRY_ID    =  C.COUNTRY_ID
+   LEFT  JOIN   REGIONS        R   ON   C.REGION_ID     =  R.REGION_ID
+   ORDER BY     EMPLOYEE_ID  ASC
+  ;  -- 109
+  
+     
+  
+  -- 직원명, 부서위치 단 it 부서만 
+    SELECT     E.FIRST_NAME   || ' ' || E.LAST_NAME                          직원명, 
+               D.DEPARTMENT_NAME                                             부서명, 
+               L.STATE_PROVINCE || ' ' || L.CITY || ' ' || L.STREET_ADDRESS  주소 
+     FROM      EMPLOYEES      E
+       JOIN      DEPARTMENTS    D   ON   E.DEPARTMENT_ID  =  D.DEPARTMENT_ID
+       JOIN      LOCATIONS      L   ON   D.LOCATION_ID    =  L.LOCATION_ID
+     WHERE      D.DEPARTMENT_NAME  = 'IT'  -- 조건 : 출력  
+    ORDER BY   EMPLOYEE_ID ASC 
+    ;
+     
+  -- 부서명별 월급평균  
+  
+  1) 부서번호, 월급평균
+  SELECT         D.DEPARTMENT_ID           부서번호,       
+                 ROUND(AVG(SALARY), 3)     월급평균
+   FROM          DEPARTMENTS     D
+   LEFT JOIN     EMPLOYEES       E    ON   D.DEPARTMENT_ID  =  E.DEPARTMENT_ID
+   GROUP BY      D.DEPARTMENT_ID 
+   ORDER BY      D.DEPARTMENT_ID ;
+   
+   
+  2) 부서명, 월급평균
+  SELECT         D.DEPARTMENT_NAME         부서명,       
+                 ROUND(AVG(SALARY), 3)     월급평균
+   FROM          DEPARTMENTS     D
+   LEFT JOIN     EMPLOYEES       E    ON   D.DEPARTMENT_ID  =  E.DEPARTMENT_ID
+   GROUP BY      D.DEPARTMENT_NAME
+   ORDER BY      D.DEPARTMENT_NAME ;
+  
+  -- 직원이름, 담당업무
+  ---    사번, 업무시작일, 업무종료일, 담당업무, 부서번호
+
+  SELECT   JH.employee_id                           사번,
+           TO_CHAR(JH.start_date, 'YYYY-MM-DD')     업무시작일, 
+           TO_CHAR(JH.END_DATE,   'YYYY-MM-DD')     업무종료일, 
+           JH.job_id         담당업무, 
+           JH.DEPARTMENT_ID  부서번호
+   FROM    JOB_HISTORY    JH  
+  UNION  
+  SELECT   E.EMPLOYEE_ID                            사번, 
+           TO_CHAR(E.HIRE_DATE, 'YYYY-MM-DD')       업무시작일, 
+           '재직중'                                 업무종료일, 
+           E.JOB_ID                                 담당업무, 
+           E.DEPARTMENT_ID                          부서번호
+   FROM    EMPLOYEES      E  
+   
+ --  ORDER BY  사번 ASC
+ ;
     
-   -- 직원명, 부서위치 단 it 부서만 
+    
+ -- INLINE VIEW : 인라인 뷰 - ORDER BY 사용가능
+ ---- SUBQUERY 는 ORDER BY 사용 불가  
+ ---- 가상의 TABLE : 
+ -- SELECT * FROM (인라인 뷰)
+ SELECT  사번, 업무시작일, 업무종료일, 담당업무, 부서번호
+  FROM   (
+    SELECT   JH.employee_id                         사번,
+           TO_CHAR(JH.start_date, 'YYYY-MM-DD')     업무시작일, 
+           TO_CHAR(JH.END_DATE,   'YYYY-MM-DD')     업무종료일, 
+           JH.job_id         담당업무, 
+           JH.DEPARTMENT_ID  부서번호
+   FROM    JOB_HISTORY    JH  
+   UNION  
+   SELECT   E.EMPLOYEE_ID                            사번, 
+           TO_CHAR(E.HIRE_DATE, 'YYYY-MM-DD')       업무시작일, 
+           '재직중'                                 업무종료일, 
+           E.JOB_ID                                 담당업무, 
+           E.DEPARTMENT_ID                          부서번호
+    FROM    EMPLOYEES      E     
+  )   T
+  ORDER BY  사번 ASC, 업무시작일 ASC
+  ;
+ 
+  --    사번, 직원이름, 업무시작일, 업무종료일, 담당업무, 부서번호
+    
+  SELECT  사번, E.FIRST_NAME || ' ' || E.LAST_NAME, 업무시작일, 업무종료일, 담당업무, 부서번호
+  FROM   (
+    SELECT   JH.employee_id                         사번,
+           TO_CHAR(JH.start_date, 'YYYY-MM-DD')     업무시작일, 
+           TO_CHAR(JH.END_DATE,   'YYYY-MM-DD')     업무종료일, 
+           JH.job_id         담당업무, 
+           JH.DEPARTMENT_ID  부서번호
+   FROM    JOB_HISTORY    JH  
+   UNION  
+   SELECT   E.EMPLOYEE_ID                            사번, 
+           TO_CHAR(E.HIRE_DATE, 'YYYY-MM-DD')       업무시작일, 
+           '재직중'                                 업무종료일, 
+           E.JOB_ID                                 담당업무, 
+           E.DEPARTMENT_ID                          부서번호
+    FROM    EMPLOYEES      E     
+  )   T
+  JOIN   EMPLOYEES  E 
+   ON    T.사번  =  E.EMPLOYEE_ID    
+  ORDER BY  사번 ASC, 업무시작일 ASC  
+    
+    
+    
+    
    
    
