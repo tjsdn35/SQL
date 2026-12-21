@@ -209,8 +209,9 @@ Copyright (c) 1982, 2021, Oracle.  All rights reserved.
 SQL> conn / as sysdba
 Connected.
 SQL>
-SQL> ALTER  SESSION SET "_ORACLE_SCRIPT"=true;
 
+--- ORACLE 12C 부터 추가되는 명령 c##계정명으로 변경 -> 계정명
+SQL> ALTER  SESSION SET "_ORACLE_SCRIPT"=true;
 Session altered.
 
 SQL> CREATE USER SKY IDENTIFIED BY 1234;
@@ -219,6 +220,7 @@ User created.
 SQL> GRANT  CONNECT, RESOURCE TO SKY;
 Grant succeeded.
 
+--- ORACLE 12C 부터 추가되는 명령
 SQL> ALTER USER SKY DEFAULT TABLESPACE
   2  USERS QUOTA UNLIMITED ON USERS;
 User altered.
@@ -230,6 +232,128 @@ Connected.
 SQL> SHOW USER
 USER is "SKY"
 SQL>
+
+-------------------------------------------
+HR 계정의 DATA를 SKY 계정으로 가져온다
+SQLPLUS 에서 작업
+-- 먼저 HR 로 로그인한다
+PS> docker exec -it oracle21c bash
+PS C:\Windows\system32> cd \
+PS C:\> docker exec -it oracle21c bash
+bash-4.4$ sqlplus /nolog
+
+SQL*Plus: Release 21.0.0.0.0 - Production on Mon Dec 21 14:27:21 2026
+Version 21.3.0.0.0
+
+Copyright (c) 1982, 2021, Oracle.  All rights reserved.
+
+-- HR 롤 로그인
+SQL> conn hr/1234
+Connected.
+
+-- HR 계정에서 EMPLYEES 테이블에 대한 SELECT 권한 부여 SKY 계정에게
+SQL> GRANT  SELECT  ON  EMPLOYEES  TO SKY;
+Grant succeeded.
+
+-- SKY 로 로그인
+SQL> CONN  SKY/1234
+Connected.
+SQL> SHOW USER
+USER is "SKY"
+-- TABLE 목록 조회
+SQL> SELECT * FROM TAB;
+no rows selected
+
+SQL> SELECT * FROM HR.EMPLOYEES;
+SHOW USER;
+USER이(가) "SKY"입니다.
+
+------------------------------------------------------------------
+SKY 게정에서 실행
+
+HR TABLE 을 SKY 로 복사한다
+HR  의 EMPLOYEES TABLE 을 SKY 계정으로 가져오기
+
+[1]. 테이블 생성
+ 1. 테이블 복사
+   대상 : 테이블 구조, 데이터 (제약조건일부 NOT NULL 만 복사)
+   1) 구조, 데이터 복사 다 복사, 제약조건은 일부만 복사
+     drop table emp1;
+     CREATE TABLE  EMP1
+      AS 
+          SELECT  *  FROM  HR.EMPLOYEES ;
+          
+   2) 구조, 데이터 복사 50번 부서, 80번 부서만
+      CREATE TABLE  EMP2
+      AS 
+          SELECT  *  FROM  HR.EMPLOYEES
+           WHERE  DEPARTMENT_ID  IN (80, 50);
+          
+    3)  구조만 복사  , DATA 빼고
+      CREATE TABLE  EMP3
+       AS 
+          SELECT  *  FROM  HR.EMPLOYEES
+           WHERE 1 = 0;
+          
+          
+     4) 구조만 복사된 테이블 EMP4 에 데이터 만 추가
+        -- 구조만 복사
+       CREATE TABLE  EMP4
+       AS 
+          SELECT  *  FROM  HR.EMPLOYEES
+           WHERE 1 = 0;   
+       
+       -- 데이터를 복사   
+       INSERT INTO EMP4
+         SELECT * FROM HR.EMPLOYEES;
+       COMMIT; 
+          
+    5) 일부칼럼만 복사해서 새로운 테이블 생성
+     CREATE TABLE  EMP5
+      AS
+        SELECT   EMPLOYEE_ID                      EMPID,
+                 FIRST_NAME || ' '|| LAST_NAME    ENAME,
+                 SALARY                           SAL,
+                 SALARY * NVL(COMMISSION_PCT, 0)  COMM,
+                 MANAGER_ID                       MGR,
+                 DEPARTMENT_ID                    DEPTID
+         FROM    HR.EMPLOYEES;
+      
+    ---------------------------------------------------------------
+    테이블 생성방법
+    SQLDEVELOPER 메뉴를 사용해서 생성
+      SKY 계정 테이블 -> 오른쪽마우스 -> 새 테이블 -> TABLE1 생성
+      EMPID        NUMBER(6, 0)        PRIMARY KEY -- 사번     숫자(6, 0)      기본키
+     ,ENAME        VARCHAR2(30 BYTE)   NOT NULL    -- 이름     문자(30 BYTE)   필수입력
+     ,TEL          VARCHAR2(20 BYTE)   NULL        -- 전화     문자(20 BYTE) 
+     ,EMAIL        VARCHAR2(320 BYTE)              -- 이메일   문자(320)
+    
+    -----------------------------------------
+    SQL SCRIPT 로 테이블 생성
+    CREATE TABLE TABLE2 
+    (
+        EMPID        NUMBER(6, 0)        PRIMARY KEY -- 사번     숫자(6, 0)      기본키
+        ,ENAME        VARCHAR2(30 BYTE)   NOT NULL    -- 이름     문자(30 BYTE)   필수입력
+        ,TEL          VARCHAR2(20 BYTE)   NULL        -- 전화     문자(20 BYTE) 
+        ,EMAIL        VARCHAR2(320 BYTE)              -- 이메일   문자(320)
+    ) ;
+      
+    [2] 테이블 제거 - 영구적으로 구조와 데이터를 삭제한다  
+    DROP TABLE EMP1;
+   
+   ------ 
+    HR 롤 계정변경해서 실행
+   ------ 
+      DROP TABLE EMPLOYEES;
+      -- ORA-02449: 외래 키에 의해 참조되는 고유/기본 키가 테이블에 있습니다
+      -- 삭제 안됨 : 외래키가 설정되어 있으면 내가 부모일때 삭제불능
+      --            자식은 삭제가능   
+      -- 부모를 삭제 하려면 모든 자식을 지우면 부모도 지원진다
+
+
+
+
+
 
 
 
